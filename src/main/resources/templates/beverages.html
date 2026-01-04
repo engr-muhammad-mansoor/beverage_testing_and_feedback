@@ -1,0 +1,122 @@
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8"/>
+    <meta content="IE=edge" http-equiv="X-UA-Compatible"/>
+    <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+    <title>Beverages</title>
+    <link rel="stylesheet" th:href="@{/style.css}"/>
+    <link th:href="@{/webjars/font-awesome/6.2.0/css/all.css} " th:rel="stylesheet"/>
+    <link th:href="@{/webjars/bootstrap/5.2.3/css/bootstrap.min.css} " th:rel="stylesheet"/>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/mdb-ui-kit/3.3.0/mdb.min.css" rel="stylesheet"/>
+</head>
+<body>
+
+<div class="container">
+    <a href="/" class="btn btn-primary float-end">Geh zurück</a>
+    <form method="post" th:action="@{/beverages/new}" onsubmit="return validateForm()">
+        <div class="col-sm-6">
+            <h3>Neues Getränk hinzufügen</h3>
+            <label class="form-label" for="beverageName">Name des Getränks:</label>
+            <input class="form-control form-control-sm" id="beverageName" name="beverageName" required type="text"/>
+        </div>
+
+        <div class="col-sm-6">
+            <br>
+            <label class="form-label">Typ:  </label>
+            <br>
+            <div class="form-check form-check-inline">
+                <input class="form-check-input" type="radio" id="austrian" name="language" value="Austrian">
+                <label class="form-check-label" for="austrian">österreichisch</label>
+            </div>
+            <div class="form-check form-check-inline">
+                <input class="form-check-input" type="radio" id="german" name="language" value="German">
+                <label class="form-check-label" for="german">Deutsch</label>
+            </div>
+
+            <!-- Add a hidden input for the selected language -->
+            <input type="hidden" id="selectedLanguage" name="type" value=""/>
+
+            <button class="btn btn-primary" type="submit" id="addButton" disabled>Getränk hinzufügen</button>
+        </div>
+    </form>
+    <br>
+    <br>
+    <div class="col-sm-6">
+        <!--      <h2>German Beverages</h2>-->
+        <!--      <table style="width: 100%">-->
+        <!--        <tr>-->
+        <!--          <th style="width: 50%">Beverage Name</th>-->
+        <!--        </tr>-->
+        <!--        <tr th:each="beverage : ${germanBeverages}">-->
+        <!--          <td th:text="${beverage.beverageName}"></td>-->
+        <!--        </tr>-->
+        <!--      </table>-->
+
+        <!--      <h2>Austrian Beverages</h2>-->
+        <!--      <table style="width: 100%">-->
+        <!--        <tr>-->
+        <!--          <th style="width: 50%">Beverage Name</th>-->
+        <!--        </tr>-->
+        <!--        <tr th:each="beverage : ${austrianBeverages}">-->
+        <!--          <td th:text="${beverage.beverageName}"></td>-->
+        <!--        </tr>-->
+        <!--      </table>-->
+
+        <h2>Alle Getränke</h2>
+        <table class="table">
+            <thead>
+            <tr>
+                <th style="width: 10%">#</th>
+                <th style="width: 40%">Beverage Name</th>
+                <th style="width: 10%">Actions</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:each="beverage, iterStat : ${defaultBeverages}">
+                <td th:text="${iterStat.index + 1}"></td>
+                <td th:text="${beverage.beverageName}"></td>
+                <td>
+                    <form method="post" th:action="@{/beverages/delete}">
+                        <input name="beverageName" th:value="${beverage.beverageName}" type="hidden"/>
+                        <button class="btn btn-danger" type="submit">Löschen</button>
+                    </form>
+                </td>
+            </tr>
+            </tbody>
+        </table>
+
+    </div>
+
+</div>
+</div>
+<script>
+    function validateForm() {
+        var beverageName = document.getElementById('beverageName').value;
+        var austrianRadio = document.getElementById('austrian');
+        var germanRadio = document.getElementById('german');
+        var selectedLanguageInput = document.getElementById('selectedLanguage');
+        var addButton = document.getElementById('addButton');
+
+        // Set the value of the hidden input based on the selected radio button
+        if (austrianRadio.checked) {
+            selectedLanguageInput.value = 'österreichisch';
+        } else if (germanRadio.checked) {
+            selectedLanguageInput.value = 'Deutsch';
+        }
+
+        // Enable the button only if the beverageName is not empty and at least one radio button is checked
+        addButton.disabled = beverageName.trim() === '' || (!austrianRadio.checked && !germanRadio.checked);
+
+        // Return false to prevent the form submission if the button is disabled
+        return !addButton.disabled;
+    }
+
+    // Attach the validateForm function to input and radio button events
+    document.getElementById('beverageName').addEventListener('input', validateForm);
+    document.getElementById('austrian').addEventListener('change', validateForm);
+    document.getElementById('german').addEventListener('change', validateForm);
+</script>
+
+</div>
+</body>
+</html>

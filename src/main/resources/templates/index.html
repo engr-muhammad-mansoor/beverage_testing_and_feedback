@@ -1,0 +1,188 @@
+<html xmlns:sec="https://www.thymeleaf.org/thymeleaf-extras-springsecurity5" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8"/>
+    <meta content="IE=edge" http-equiv="X-UA-Compatible"/>
+    <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+    <title>Übersicht Verkostungen</title>
+    <link rel="stylesheet" th:href="@{/style.css}"/>
+    <link th:href="@{/webjars/font-awesome/6.2.0/css/all.css} " th:rel="stylesheet"/>
+    <link th:href="@{/webjars/bootstrap/5.2.3/css/bootstrap.min.css} " th:rel="stylesheet"/>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/mdb-ui-kit/3.3.0/mdb.min.css" rel="stylesheet"/>
+</head>
+<table style="width: 100%;">
+    <tr>
+        <td style="width: 85%; text-align: left;"><h2>Laufende Verkostungen</h2></td>
+        <td style="width: 15%; text-align: right;">
+            <table style="width: 100%">
+                <tr>
+                    <td style="width: 200px; vertical-align: center; text-align: right">
+                        <div sec:authorize="isAuthenticated()" style="margin-right: 15px;">
+                            Angemeldet als: <span sec:authentication="name" style="font-weight: bold;"></span></div>
+                    </td>
+                    <td style="width: 40px; vertical-align: center;">
+                        <form method="post" th:action="@{/logout}">
+                            <input class="btn btn-dark"
+                                   style="margin-right: 15px; background: url('../images/logout.png') no-repeat; background-position: center; background-size: cover; background-size: 30px; background-color: rgb(19,19,19); width: 40px; height: 40px;"
+                                   type="submit" value=""/>
+                        </form>
+                    </td>
+                </tr>
+            </table>
+        </td>
+    </tr>
+</table>
+<br/>
+<body style="margin-left: 10px; margin-top: 10px;">
+<div class="row">
+    <div class="col-sm-6" th:each="t: ${tastings}">
+        <div class="card">
+            <div class="card-body">
+                <table style="width: 100%">
+                    <tr>
+                        <td style="width: 80%"><h5 class="card-title"><span style="font-weight: bold;"
+                                                                            th:text="${t.getName()}"></span></h5></td>
+                        <td style="width: 20%; text-align: right;">
+                            <span class="fa fa-star checked"
+                                  th:each="star:${#numbers.sequence(1,t.getAvgRatingStars())}"
+                                  th:if="${t.getAvgRatingStars() > 0}"></span>
+                            <span class="fa-regular fa-star" style="color:#FFD700;"
+                                  th:each="star:${#numbers.sequence(t.getAvgRatingStars()+1,5)}"
+                                  th:if="${t.getAvgRatingStars() < 5}"></span>
+                        </td>
+                    </tr>
+                </table>
+                <p class="card-text"><span th:text="${t.getDescription()}"></span></p>
+                <table style="width: 100%">
+                    <tr>
+                        <td style="width: 80%"><a class="btn btn-primary" th:href="@{'/rating/new/' + ${t.getId()}}">Teilnehmen</a>
+                        </td>
+                        <td style="width: 20%; text-align: right"><h5>
+                            <span class="badge bg-secondary" style="margin-right: 0px; margin-left: auto;"
+                                  th:if="${t.numberOfRatings > 1}">
+                                <span th:text="${t.numberOfRatings}"></span> Bewertungen
+                            </span>
+                            <span class="badge bg-secondary" style="margin-right: 0px; margin-left: auto;"
+                                  th:if="${t.numberOfRatings == 1}">
+                                1 Bewertung
+                            </span>
+                            <span class="badge bg-secondary" style="margin-right: 0px; margin-left: auto;"
+                                  th:if="${t.numberOfRatings == 0}">
+                                keine Bewertungen
+                            </span>
+                        </h5>
+                        </td>
+                    </tr>
+                </table>
+            </div>
+        </div>
+    </div>
+    <div class="row">
+        <div class="col-sm-12">
+            <br><br>
+            <a class="btn btn-primary" href="/beverages/">Alle Getränke anzeigen</a>
+            <br><br>
+            <button class="btn btn-primary" id="statistikButton" onclick="showStatistik()"
+                    th:disabled="${#lists.isEmpty(beverages)}">Statistik anzeigen
+            </button>
+            <div id="statistikContent" style="margin-top: 5%;"></div>
+        </div>
+    </div>
+    <script th:inline="javascript">
+        var beverages = /*[[${beverages}]]*/ [];
+
+        function showStatistik() {
+            var contentDiv = document.getElementById('statistikContent');
+            contentDiv.innerHTML = ''; // Clear previous content
+
+            if (beverages.length === 0) {
+                // No data, do nothing or display a message
+                return;
+            }
+
+            var table = document.createElement('table');
+            table.style.width = '100%';
+
+            // Separate Austrian and German beverages
+            var austrianBeverages = beverages.filter(function (beverage) {
+                return beverage.beverageType === 'österreichischer';
+            });
+
+            var germanBeverages = beverages.filter(function (beverage) {
+                return beverage.beverageType === 'deutscher';
+            });
+
+            if (germanBeverages.length == 0) {
+                addHeadingRow(table, 'Österreichische Biere', '');
+            } else if (austrianBeverages.length == 0) {
+                addHeadingRow(table, '', 'Deutsche Biere');
+            }
+            // Display heading row
+            else addHeadingRow(table, 'Österreichische Biere', 'Deutsche Biere');
+
+            // Add rows for each pair of Austrian and German beverage
+            var maxRowCount = Math.max(austrianBeverages.length, germanBeverages.length);
+            for (var i = 0; i < maxRowCount; i++) {
+                var row = table.insertRow();
+
+                // Add Austrian beverage cell
+                if (i < austrianBeverages.length) {
+                    addBeverageCell(row, austrianBeverages[i].beverageName, austrianBeverages[i].rating);
+                } else {
+                    addEmptyCell(row, "NO S");
+                }
+
+                // Add German beverage cell
+                if (i < germanBeverages.length) {
+                    addBeverageCell(row, germanBeverages[i].beverageName, germanBeverages[i].rating);
+                } else {
+                    addEmptyCell(row);
+                }
+            }
+
+            contentDiv.appendChild(table);
+        }
+
+        function addHeadingRow(table, headingAustrian, headingGerman) {
+            var headingRow = table.insertRow();
+
+            // Add Austrian heading cell
+            var headingCellAustrian = headingRow.insertCell();
+            headingCellAustrian.style.width = '54%';
+            headingCellAustrian.style.fontWeight = 'bold';
+            headingCellAustrian.innerHTML = headingAustrian;
+
+            // Add German heading cell
+            var headingCellGerman = headingRow.insertCell();
+            headingCellGerman.style.width = '46%';
+            headingCellGerman.style.fontWeight = 'bold';
+            headingCellGerman.innerHTML = headingGerman;
+        }
+
+        function addBeverageCell(row, beverageName, rating) {
+            var beverageCell = row.insertCell();
+            beverageCell.style.width = '50%';
+
+            var beverageInfo = document.createElement('p');
+            beverageInfo.innerHTML = beverageName + '&nbsp;&nbsp;&nbsp;&nbsp;' + getStars(rating); // Adjust the number of spaces as needed
+            beverageCell.appendChild(beverageInfo);
+        }
+
+
+        function addEmptyCell(row) {
+            var emptyCell = row.insertCell();
+            emptyCell.style.width = '50%';
+        }
+
+        function getStars(rating) {
+            // Modify this function to generate star HTML based on your rating representation
+            var stars = '';
+            for (var i = 0; i < rating; i++) {
+                stars += '<span class="fa fa-star checked"></span>';
+            }
+            return stars;
+        }
+    </script>
+
+</div>
+</body>
+</html>

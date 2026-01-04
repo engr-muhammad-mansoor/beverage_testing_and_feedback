@@ -1,0 +1,31 @@
+﻿# IDE
+.idea
+.vscode
+.cursor
+*.iml
+
+# Build
+target
+bin
+build
+.gradle
+gradle
+
+# Data and database
+data
+*.db
+*.trace.db
+
+# Sensitive configuration files
+src/main/resources/application.properties
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log
+logs
+
+# Maven
+.m2/repository

@@ -1,0 +1,90 @@
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <head>
+        <meta charset="UTF-8"/>
+        <meta content="IE=edge" http-equiv="X-UA-Compatible"/>
+        <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+        <title>Übersicht Verkostungen</title>
+        <link th:href="@{/style.css}" rel="stylesheet"/>
+        <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet"/>
+        <link href="https://cdnjs.cloudflare.com/ajax/libs/mdb-ui-kit/3.3.0/mdb.min.css" rel="stylesheet"/>
+        <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.1/css/all.min.css" rel="stylesheet"/>
+        <link href="https://fonts.googleapis.com/css?family=Roboto:300,400,500,700&display=swap" rel="stylesheet"/>
+        <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet"/>
+        <link href="https://cdnjs.cloudflare.com/ajax/libs/mdb-ui-kit/6.0.1/mdb.min.css" rel="stylesheet"/>
+    </head>
+</head>
+<h2>Bewertung für: <span th:text="${ratingView.tasting.name}" style="font-weight: bold"></span></h2><br/>
+
+<div th:if="${!#strings.isEmpty(ratingView.error)}" th:text="${ratingView.error}" class="alert alert-primary"
+     role="alert" style="width: 50%;"></div>
+
+<body style="margin-left: 10px; margin-top: 10px;">
+<script
+        type="text/javascript"
+        src="https://cdnjs.cloudflare.com/ajax/libs/mdb-ui-kit/6.0.1/mdb.min.js">
+</script>
+<form th:action="@{/rating/save}" th:object="${ratingView}" method="post">
+    <input type="hidden" th:field="*{tasting.id}" id="tastingid">
+    <input type="hidden" th:field="*{beverageCount}" id="beverageCount">
+
+    <table class="table table-striped" style="width: 50%;">
+        <thead>
+        <tr>
+            <th scope="col" style="width:79%">Marke</th>
+            <th scope="col" style="width:20%">Deine Bewertung</th>
+            <th scope="col" style="width:1%"></th>
+        </tr>
+        </thead>
+        <tbody>
+        <tr th:each="rating, iteration : *{beverageRatings}">
+            <th scope="row" style="vertical-align: middle;"><span th:text="${rating.beverage.name}"></span></th>
+            <td>
+                <div class="rating" th:id="'rating_' + ${rating.beverage.id}"
+                     th:data-id="'rating_' + ${rating.beverage.id}">
+                    <input type="radio" th:name="'rating_' + ${rating.beverage.id}" value=5
+                           th:id="'5_' + ${rating.beverage.id}"
+                           th:field="*{beverageRatings[__${iteration.index}__].stars}"><label
+                        th:for="'5_' + ${rating.beverage.id}">☆</label>
+                    <input type="radio" th:name="'rating_' + ${rating.beverage.id}" value=4
+                           th:id="'4_' + ${rating.beverage.id}"
+                           th:field="*{beverageRatings[__${iteration.index}__].stars}"><label
+                        th:for="'4_' + ${rating.beverage.id}">☆</label>
+                    <input type="radio" th:name="'rating_' + ${rating.beverage.id}" value=3
+                           th:id="'3_' + ${rating.beverage.id}"
+                           th:field="*{beverageRatings[__${iteration.index}__].stars}"><label
+                        th:for="'3_' + ${rating.beverage.id}">☆</label>
+                    <input type="radio" th:name="'rating_' + ${rating.beverage.id}" value=2
+                           th:id="'2_' + ${rating.beverage.id}"
+                           th:field="*{beverageRatings[__${iteration.index}__].stars}"><label
+                        th:for="'2_' + ${rating.beverage.id}">☆</label>
+                    <input type="radio" th:name="'rating_' + ${rating.beverage.id}" value=1
+                           th:id="'1_' + ${rating.beverage.id}"
+                           th:field="*{beverageRatings[__${iteration.index}__].stars}"><label
+                        th:for="'1_' + ${rating.beverage.id}">☆</label>
+                </div>
+            </td>
+            <td style="vertical-align:middle;">
+                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-trash"
+                     viewBox="0 0 16 16"
+                     th:onclick="|for (let i=1;i<=5;i++) { document.getElementById(i + '_${rating.beverage.id}').checked=false; }|">
+                    <path d="M5.5 5.5A.5.5 0 0 1 6 6v6a.5.5 0 0 1-1 0V6a.5.5 0 0 1 .5-.5zm2.5 0a.5.5 0 0 1 .5.5v6a.5.5 0 0 1-1 0V6a.5.5 0 0 1 .5-.5zm3 .5a.5.5 0 0 0-1 0v6a.5.5 0 0 0 1 0V6z"/>
+                    <path fill-rule="evenodd"
+                          d="M14.5 3a1 1 0 0 1-1 1H13v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V4h-.5a1 1 0 0 1-1-1V2a1 1 0 0 1 1-1H6a1 1 0 0 1 1-1h2a1 1 0 0 1 1 1h3.5a1 1 0 0 1 1 1v1zM4.118 4 4 4.059V13a1 1 0 0 0 1 1h6a1 1 0 0 0 1-1V4.059L11.882 4H4.118zM2.5 3V2h11v1h-11z"/>
+                </svg>
+            </td>
+        </tr>
+        </tbody>
+        <tfoot>
+        <tr>
+            <th><a th:href="@{'/'}" class="btn btn-primary">Zurück</a></th>
+            <th colspan="2" style="text-align: right;">
+                <input type="submit" id="submitButton" th:value="Absenden" class="btn btn-primary"></th>
+        </tr>
+        </tfoot>
+    </table>
+
+</form>
+
+</body>
+</html>

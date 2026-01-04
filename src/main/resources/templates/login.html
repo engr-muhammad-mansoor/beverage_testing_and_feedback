@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" xmlns:th="https://www.thymeleaf.org">
+<head>
+    <title>Anmelden</title>
+    <link th:href="@{/style.css}" rel="stylesheet"/>
+
+    <link th:rel="stylesheet" th:href="@{/webjars/font-awesome/6.2.0/css/all.css} "/>
+    <link th:rel="stylesheet" th:href="@{/webjars/bootstrap/5.2.3/css/bootstrap.min.css} "/>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/mdb-ui-kit/3.3.0/mdb.min.css" rel="stylesheet"/>
+</head>
+<body>
+
+<div class="container">
+    <div class="row d-flex justify-content-center">
+        <div class="col-12 col-md-8 col-lg-6">
+            <div class="card bg-white">
+                <div class="card-body p-5">
+                    <form th:action="@{/login}" method="post" class="mb-3 mt-md-4">
+                        <p><img th:src="@{images/bier.jpg}" style="width: 100%"/></p>
+                        <p class=" mb-5"><h5>Bitte melde dich mit Benutzername und Passwort an!</h5></p>
+                        <div th:if="${param.error}" class="alert alert-primary" role="alert">
+                            Benutzername oder Passwort ungültig.
+                        </div>
+                        <div th:if="${param.logout}" class="alert alert-primary" role="alert">
+                            Du hast dich abgemeldet.
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label" for="usernameId">Benutzername:</label>
+                            <input type="text" name="username" class="form-control" id="usernameId"/>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label" for="passwordId">Passwort:</label>
+                            <input type="password" name="password" class="form-control" id="passwordId"/>
+                        </div>
+                        <div class="d-grid">
+                            <button class="btn btn-primary" type="submit">Anmelden</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+</body>
+</html>

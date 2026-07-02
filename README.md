@@ -39,8 +39,8 @@ Before running this application, make sure you have the following installed:
 ### 1. Clone the Repository
 
 ```bash
-git clone https://github.com/your-username/beveragetasting.git
-cd beveragetasting
+git clone https://github.com/engr-muhammad-mansoor/beverage_testing_and_feedback.git
+cd beverage_testing_and_feedback
 ```
 
 ### 2. Database Setup
